@@ -1,0 +1,13 @@
+name: 10_aptos_diabetic_retinopathy
+title: Diabetic Retinopathy Grading (APTOS 2019, QWK)
+modality: Retinal fundus
+task: regression
+kaggle: {type: competition, slug: aptos2019-blindness-detection, url: "https://www.kaggle.com/competitions/aptos2019-blindness-detection"}
+summary: 5-grade DR severity as ordinal regression scored by quadratic weighted kappa. A real Kaggle competition with a public leaderboard.
+beat: Strong entries used ensembles of high-resolution EfficientNets with regression and threshold optimisation. This config follows that recipe at Colab scale. Accept the competition rules on Kaggle first.
+ideas: [Pretrain on EyePACS/Messidor, Optimised thresholds, 5-fold ensemble, Late submission to the leaderboard]
+model: {name: tf_efficientnet_b4.ns_jft_in1k}
+data: {kind: csv, csv: train.csv, image_col: id_code, label_col: diagnosis, image_dir: train_images, image_ext: ".png", img_size: 384, pre: ben, num_workers: 4}
+aug: {vflip: true, rotate: 180, scale: 0.1}
+explain: {gradcam: false}
+train: {epochs: 20, batch_size: 16, lr: 3.0e-4, weight_decay: 0.01, folds: 5, label_smoothing: 0.0, class_weights: false}
