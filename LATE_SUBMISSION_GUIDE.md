@@ -28,7 +28,7 @@ and put the real score in your portfolio.
    - Cell 5: full model, 1 fold. **Note the time.** Send me the QWK and time.
    - Cell 6: full 5-fold run. If 1 fold took X minutes, expect about 5X. Kaggle sessions stop at 9 hours (GPU weekly quota is also limited, about 30 hours).
    - Cell 7: prints the QWK, writes `results_10.zip` (no weights) and `/kaggle/working/pack` (weights + code).
-5. Click **Save Version -> Save & Run All (Commit)**. Wait until the version shows "Complete". This stores `pack/` as the notebook Output, which notebook 2 needs.
+5. Do NOT Save & Run All after a long run (it retrains). Download `pack.zip` and `results_10.zip` from the Output panel, then create a private Kaggle Dataset `aptos-pack` from `pack.zip` (see kaggle_cells.md).
    Tip: for a long run, do cells 1, 2, 6, 7 only in the committed version (the smoke test and 1-fold cells are for checking).
 6. From the version's **Output** tab download `results_10.zip`.
 
@@ -36,7 +36,7 @@ and put the real score in your portfolio.
 1. **New Notebook**. Settings: GPU on, **Internet Off**.
 2. **Add Input**:
    - the APTOS competition data,
-   - your notebook 1 (search tab **Your Work**, or Add Input -> **Notebook Output Files**).
+   - your `aptos-pack` dataset (Add Input -> Your Datasets).
 3. Paste cells A-D from `notebooks/kaggle_cells.md` and run:
    - Cell A prints `PACK:` and `DATA:` paths and the timm version.
    - Cell B only if timm is older than 0.9.

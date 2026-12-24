@@ -48,30 +48,38 @@ If one fold finishes comfortably, run the real recipe (5 folds) in a new session
 ```
 
 ## Cell 7: check, zip results, and pack weights for the late submission
+Copy ONLY the code inside the box (no backticks, no text below it). Do NOT click Save & Run All on the training notebook
+after a long run (it would retrain for hours): see "Getting the weights into notebook 2" below.
 ```
 import glob, json, os, shutil, zipfile
+os.chdir("/kaggle/working/maia-aptos-diabetic-retinopathy")
 for p in sorted(glob.glob("outputs/*/metrics.json")):
     m = json.load(open(p))
     t = {k: round(v, 4) for k, v in m["test"].items() if isinstance(v, float)}
     print(os.path.basename(os.path.dirname(p)), "|", m.get("model"), "|", m["n_test"], "test images |", t)
 
-# 1) results zip WITHOUT weights (this is what goes into results/ on GitHub)
 with zipfile.ZipFile("/kaggle/working/results_10.zip", "w", zipfile.ZIP_DEFLATED) as z:
     for f in glob.glob("outputs/**/*", recursive=True):
         if os.path.isfile(f) and not f.endswith(".pt"):
             z.write(f, os.path.relpath(f, "outputs"))
 
-# 2) pack = weights + code + thresholds, for the offline inference notebook
 pack = "/kaggle/working/pack"
 shutil.rmtree(pack, ignore_errors=True)
 shutil.copytree("outputs", f"{pack}/outputs")
 for d in ["medimg", "configs", "tools"]:
     shutil.copytree(d, f"{pack}/{d}", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 shutil.copy("config.yaml", f"{pack}/config.yaml")
-!pip download --no-deps -q timm -d {pack}/wheels
+os.system(f"pip download --no-deps -q timm -d {pack}/wheels")
+shutil.make_archive("/kaggle/working/pack", "zip", "/kaggle/working", "pack")
+print(os.listdir("/kaggle/working"))
+print("pack.zip MB:", round(os.path.getsize("/kaggle/working/pack.zip") / 1e6))
 ```
-Test set should be about 15% of 3,662 images (about 550). The score to report is the QWK in `metrics.json`.
-Run **Save Version -> Save & Run All** so `/kaggle/working/pack` is stored as the notebook output.
+
+## Getting the weights into notebook 2
+1. In the editor's right panel (Data -> Output) download `results_10.zip` and `pack.zip` (three dots -> Download).
+2. kaggle.com -> Create -> New Dataset -> upload `pack.zip`, name it `aptos-pack`, keep it Private.
+3. In notebook 2 add the competition and the `aptos-pack` dataset as inputs.
+Test set is about 550 images (15% of 3,662). The score to report is the QWK in `metrics.json`.
 
 ---
 
@@ -80,7 +88,7 @@ Run **Save Version -> Save & Run All** so `/kaggle/working/pack` is stored as th
 A late submission is scored on the competition's hidden test set, but it does not appear on the leaderboard or earn medals.
 I could not confirm Kaggle's exact late-submission wording for this ended code competition: check the Submit button on the competition page.
 
-New notebook, Settings: GPU T4, **Internet Off**. Add Input: (1) the competition data, (2) the **output of the training notebook** (Add Input -> Notebook Output Files).
+New notebook, Settings: GPU T4, **Internet Off**. Add Input: (1) the competition data, (2) your **aptos-pack dataset** (Add Input -> Your Datasets).
 
 ## Cell A: locate the inputs
 ```
