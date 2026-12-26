@@ -1,4 +1,4 @@
-"""Grad-CAM grid for classification models (explainability is a MAIA-relevant skill)."""
+"""Grad-CAM grid for classification models."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

@@ -1,6 +1,6 @@
 # Diabetic Retinopathy Grading (APTOS 2019, QWK)
 
-[![Open in Colab]( https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/send-to-irfan/maia-aptos-diabetic-retinopathy/blob/main/notebooks/train_colab.ipynb)
+[![Open in Colab]( https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/send-to-irfan/aptos-diabetic-retinopathy/blob/main/notebooks/train_colab.ipynb)
 
 **Modality:** Retinal fundus
 **Dataset:** [aptos2019-blindness-detection](https://www.kaggle.com/competitions/aptos2019-blindness-detection)

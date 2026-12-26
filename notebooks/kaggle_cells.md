@@ -7,8 +7,8 @@ In your notebook: Settings -> Accelerator **GPU T4**, Internet **On**, then **Ad
 ```
 %cd /kaggle/working
 !rm -rf maia-aptos-diabetic-retinopathy outputs
-!git clone https://github.com/send-to-irfan/maia-aptos-diabetic-retinopathy.git
-%cd /kaggle/working/maia-aptos-diabetic-retinopathy
+!git clone https://github.com/send-to-irfan/aptos-diabetic-retinopathy.git
+%cd /kaggle/working/aptos-diabetic-retinopathy
 !pip install -q -U timm albumentations grad-cam segmentation-models-pytorch
 import torch
 print("GPU:", torch.cuda.is_available())
@@ -52,7 +52,7 @@ Copy ONLY the code inside the box (no backticks, no text below it). Do NOT click
 after a long run (it would retrain for hours): see "Getting the weights into notebook 2" below.
 ```
 import glob, json, os, shutil, zipfile
-os.chdir("/kaggle/working/maia-aptos-diabetic-retinopathy")
+os.chdir("/kaggle/working/aptos-diabetic-retinopathy")
 for p in sorted(glob.glob("outputs/*/metrics.json")):
     m = json.load(open(p))
     t = {k: round(v, 4) for k, v in m["test"].items() if isinstance(v, float)}
