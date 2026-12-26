@@ -19,7 +19,7 @@ Strong entries used ensembles of high-resolution EfficientNets with regression a
 
 <!-- METHOD -->
 ## Methodology and experimental setup
-- **Data splitting.** All images are pooled, then a fixed **15% test set** is held out with seed 42 and never used to choose a model. The split is **stratified by label** and made at image level (these datasets have no patient ids, so slices or images from one patient can fall on both sides). Training uses 5-fold cross-validation on the remaining 85%; the 5 fold models are averaged for the test prediction. No published run yet, so no split sizes are reported.
+- **Data splitting.** All images are pooled, then a fixed **15% test set** is held out with seed 42 and never used to choose a model. The split is **stratified by label** and made at image level (these datasets have no patient ids, so slices or images from one patient can fall on both sides). Training uses 5-fold cross-validation on the remaining 85%; the 5 fold models are averaged for the test prediction. In the published run this gave 3112 training/validation images and 550 test images.
 
 - **Methodology.** `tf_efficientnet_b4.ns_jft_in1k` (timm, pretrained), input 384 px, Ben Graham colour normalisation. Fine-tuned end to end with AdamW, linear warm-up then cosine decay, mixed precision, gradient clipping, EMA weights and flip test-time augmentation. Augmentation: hflip, vflip, brightness_contrast, rotation up to 180 degrees.
 
@@ -39,9 +39,9 @@ Strong entries used ensembles of high-resolution EfficientNets with regression a
 
 - **Evaluation metrics.** Quadratic weighted kappa (QWK, the competition metric), accuracy and mean absolute error. Thresholds are tuned on out-of-fold validation predictions, never on the test set.
 
-- **Baseline comparison.** A plain ResNet50 recipe is trained on the identical split with `--baseline`. No complete pair of runs is published yet.
+- **Baseline comparison.** Same split, plain ResNet recipe: QWK 0.8954; this recipe: 0.9108, which is **higher** (550 test images). The two recipes also differ in epochs, folds and augmentation, so this is a comparison of recipes, not of backbones alone.
 
-- **Explainability.** Grad-CAM is enabled in the config and is saved with the results of a full run.
+- **Explainability.** No Grad-CAM figure was produced for this run (not saved with the published results).
 
 - **Limitations.** One seed and one held-out split, so small differences are within noise. No external test set. See the notes under the results table for caveats specific to this run.
 
@@ -50,8 +50,19 @@ Strong entries used ensembles of high-resolution EfficientNets with regression a
 
 ## Results (held-out test split)
 <!-- RESULTS -->
-_not run yet_
+| run | model | test metrics |
+|---|---|---|
+| baseline | resnet50.a1_in1k | accuracy=0.7582, qwk=0.8954 |
+| **ours** | tf_efficientnet_b4.ns_jft_in1k | accuracy=0.8145, qwk=0.9108 |
+
+![confusion.png](results/10_aptos_diabetic_retinopathy/confusion.png)
+![curves.png](results/10_aptos_diabetic_retinopathy/curves.png)
 <!-- /RESULTS -->
+
+<!-- NOTES -->
+### Notes on these results
+Test set: 550 images, a fixed stratified 15% hold-out of the 3,662 labelled images in the public `train.csv` (seed 42). **This is not the competition's hidden test set, so the QWK is not comparable to leaderboard scores.** The ensemble (5 folds, EfficientNet-B4, 384 px, 20 epochs) beats the ResNet50 baseline (1 fold, 10 epochs) by about 0.015 QWK and 5.6 points of accuracy; part of that gain comes from the longer schedule and the ensemble, not only the backbone. The confusion matrix shows where it is weak: the rare severe grades are often confused with their neighbours (grade 3: 6 of 29 correct, grade 4: 20 of 44), while grade 0 is almost perfect (264 of 271). Grad-CAM was not saved for this run.
+<!-- /NOTES -->
 
 ## Reproduce
 1. Click the Colab badge, choose a GPU runtime, run all cells (about 20-60 min depending on the project).
